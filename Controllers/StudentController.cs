@@ -109,5 +109,40 @@ namespace StudentManagementAPI.Controllers
         {
             return ErrorResponse(403, "Access is forbidden");
         }
+
+        // Get students by major
+        [HttpGet("major/{major}")]
+        public IActionResult GetByMajor(string major)
+        {
+            var result = students
+                .Where(s => s.Major.Equals(
+                    major, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            return SuccessResponse(result);
+        }
+
+        // Get students statistics
+        [HttpGet("statistics")]
+        public IActionResult GetStatistics()
+        {
+            if (students.Count == 0)
+                return ErrorResponse(400, "No students available");
+
+            var statistics = new
+            {
+                TotalStudents = students.Count,
+                AverageGrade = students.Average(s => s.Grade),
+                HighestGrade = students.Max(s => s.Grade),
+                LowestGrade = students.Min(s => s.Grade)
+            };
+
+            return SuccessResponse(statistics);
+        }
+
     }
+
+
 }
+
+
